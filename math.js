@@ -1,0 +1,7 @@
+(function(g){
+function splitPaise(amount, ids){let base=Math.floor(amount/ids.length),rem=amount%ids.length;return ids.map((id,i)=>[id,base+(i<rem?1:0)]);}
+function balances(members,expenses,settlements){const b=Object.fromEntries(members.map(m=>[m.user_id,0])); for(const e of expenses){b[e.payer_id]+=Number(e.amount_paise);for(const [id,val] of splitPaise(Number(e.amount_paise),e.participants))b[id]-=val;}for(const s of settlements){b[s.from_id]+=Number(s.amount_paise);b[s.to_id]-=Number(s.amount_paise);}return b;}
+function suggestions(b){const debt=Object.entries(b).filter(x=>x[1]<0).map(([id,v])=>[id,-v]).sort((a,b)=>b[1]-a[1]);const credit=Object.entries(b).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]);let i=0,j=0,results=[];while(i<debt.length&&j<credit.length){const a=Math.min(debt[i][1],credit[j][1]);results.push({from:debt[i][0],to:credit[j][0],amount:a});debt[i][1]-=a;credit[j][1]-=a;if(!debt[i][1])i++;if(!credit[j][1])j++;}return results;}
+function parsePaise(value){const s=String(value).trim();if(!/^\d+(\.\d{1,2})?$/.test(s))throw Error("Enter a positive rupee amount with up to two decimals.");const [w,f=""]=s.split(".");const p=Number(w)*100+Number(f.padEnd(2,"0"));if(!Number.isSafeInteger(p)||p<=0||p>1000000000)throw Error("Amount is outside the supported range.");return p;}
+const exports={splitPaise,balances,suggestions,parsePaise};if(typeof module!=="undefined")module.exports=exports;else g.SplitMath=exports;
+})(globalThis);
